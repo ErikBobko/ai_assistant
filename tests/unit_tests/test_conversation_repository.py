@@ -1,6 +1,7 @@
 
 from unittest.mock import MagicMock
-from app.repositories.conversations import create_conversation
+from app.repositories.conversations import create_conversation, save_message
+
 
 
 # UNIT TEST: Overí vytvorenie rozhovoru bez volania skutočnej databázy.
@@ -13,27 +14,53 @@ def test_create_conversation(monkeypatch):
 
     fake_client = MagicMock()
 
-    # Simulujem odpoveď databázy po vykonaní INSERT
     fake_client.table.return_value.insert.return_value.execute.return_value.data = [
         fake_conversation
     ]
 
-    # Funkcia, ktorá vráti falošného klienta
     def fake_get_supabase_client():
         return fake_client
 
-    # Nahradím skutočnú funkciu na získanie Supabase klienta
     monkeypatch.setattr(
         "app.repositories.conversations.get_supabase_client",
         fake_get_supabase_client
     )
 
-    # Zavolám testovanú repository funkciu
     result = create_conversation("Python test")
 
     assert result == fake_conversation
     fake_client.table.assert_called_once_with("conversations")
     fake_client.table.return_value.insert.assert_called_once_with({"title": "Python test"})
+
+
+
+
+# UNIT TEST: Overí uloženie správy do databázy pomocou falošného Supabase klienta.
+def test_save_message(monkeypatch):
+    fake_message = {
+        "id": "abc-123",
+        "conversation_id": "abc-123",
+        "role": "user",
+        "content": "test message"
+    }
+    fake_client = MagicMock()
+
+    fake_client.table.return_value.insert.return_value.execute.return_value.data = [
+        fake_message
+    ]
+
+    def fake_get_supabase_client():
+        return fake_client
+    monkeypatch.setattr(
+        "app.repositories.conversations.get_supabase_client",
+        fake_get_supabase_client
+    )
+
+    result = save_message(conversation_id="abc-123",role="user",content="test message")
+
+    assert result == fake_message
+    fake_client.table.return_value.insert.assert_called_once_with({"conversation_id": "abc-123", "role": "user", "content": "test message"})
+    fake_client.table.assert_called_once_with("messages")
 
 
 

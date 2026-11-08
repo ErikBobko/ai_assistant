@@ -13,3 +13,17 @@ def create_conversation(title: str) -> dict:
     )
 
     return response.data[0]
+
+
+# REPOSITORY: Uloží správu používateľa alebo AI asistenta do tabuľky messages.
+def save_message(conversation_id:str,role:str,content:str) -> dict:
+    supabase = get_supabase_client()
+
+    response = (
+        supabase.table("messages")
+        .insert({"conversation_id": conversation_id, "role": role, "content": content})
+        .execute()
+    )
+
+    return response.data[0]
+
