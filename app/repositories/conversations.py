@@ -27,3 +27,20 @@ def save_message(conversation_id:str,role:str,content:str) -> dict:
 
     return response.data[0]
 
+
+
+# REPOSITORY: Načíta všetky správy konkrétneho rozhovoru z databázy v chronologickom poradí.
+def get_messages(conversation_id:str) -> list:
+    supabase = get_supabase_client()
+
+    response = (
+        supabase.table("messages")
+        .select("*")
+        .eq("conversation_id", conversation_id)
+        .order("created_at")
+        .execute()
+
+    )
+    return response.data
+
+
