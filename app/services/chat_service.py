@@ -1,6 +1,15 @@
-from app.clients.ai_client import ask_ai
 
-# SERVICE: Získa odpoveď od AI klienta a vráti ju routeru.
-def generate_reply(message: str) -> str:
-    reply = ask_ai(message)
+from app.clients.ai_client import ask_ai
+from app.repositories.conversations import save_message, get_messages
+
+# SERVICE: Uloží správu, načíta históriu a získa odpoveď AI.
+def generate_reply(message: str, conversation_id: str) -> str:
+    save_message(conversation_id, role="user", content=message)
+
+    history = get_messages(conversation_id)
+
+    ai_history = [{"role": item["role"], "content": item["content"]}for item in history]
+    reply = ask_ai(ai_history)
+    save_message(conversation_id, role="assistant", content=reply)
+
     return reply

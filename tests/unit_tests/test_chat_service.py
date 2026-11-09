@@ -2,14 +2,40 @@
 
 from app.services.chat_service import generate_reply
 
-# UNIT TEST: Overí návratovú hodnotu service bez volania OpenAI API.
+# UNIT TEST: Overí spracovanie správy bez volania databázy a OpenAI.
 def test_generate_reply(monkeypatch):
-    def fake_ask_ai(message: str) -> str:
-        return message
+    saved_messages = []
 
+    def fake_save_message(conversation_id, role, content):
+        saved_messages.append({
+            "conversation_id": conversation_id,
+            "role": role,
+            "content": content
+        })
 
-    monkeypatch.setattr("app.services.chat_service.ask_ai", fake_ask_ai)
+    monkeypatch.setattr("app.services.chat_service.save_message",
+                        fake_save_message)
 
-    response = generate_reply("Ahoj")
+    def fake_get_messages(conversation_id):
+        return [
+            {"role": "user", "content": "Ahoj"}
+        ]
 
-    assert response == "Ahoj"
+    monkeypatch.setattr("app.services.chat_service.get_messages",
+                        fake_get_messages)
+
+    def fake_ask_ai(history):
+        return "Ahoj, ako ti môžem pomôcť?"
+
+    monkeypatch.setattr("app.services.chat_service.ask_ai",
+                        fake_ask_ai)
+
+    result = generate_reply(message = "Ahoj", conversation_id = "abc-123")
+
+    assert result == "Ahoj, ako ti môžem pomôcť?"
+    assert len(saved_messages) == 2
+    assert saved_messages[0]["conversation_id"] == "abc-123"
+    assert saved_messages[0]["role"] == "user"
+    assert saved_messages[1]["role"] == "assistant"
+    assert saved_messages[1]["content"] == "Ahoj, ako ti môžem pomôcť?"
+    assert saved_messages[0]["content"] == "Ahoj"

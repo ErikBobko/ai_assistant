@@ -8,5 +8,5 @@ router = APIRouter(
 
 @router.post("/")
 def chat(request: ChatRequest):
-    reply = generate_reply(request.message)
-    return {"reply": reply}
+    reply = generate_reply(request.message,request.conversation_id)
+    return {"reply": reply,"conversation_id": request.conversation_id}
