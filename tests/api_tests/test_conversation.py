@@ -21,3 +21,21 @@ def test_create_conversation_success(monkeypatch):
     assert response.json() == {"id": "abc-123",
             "title": "Učenie FastAPI",
             "created_at": "2026-11-10T16:00:00"}
+
+
+# API TEST: Overí odmietnutie požiadavky bez povinného názvu konverzácie.
+def test_create_conversation_missing_title():
+    response = client.post(
+        "/conversations/",
+        json={}
+    )
+    assert response.status_code == 422
+
+
+# API TEST: Overí odmietnutie prázdneho názvu konverzácie.
+def test_create_conversation_empty_title():
+    response = client.post(
+        "/conversations/",
+        json={"title":""}
+    )
+    assert response.status_code == 422
