@@ -44,3 +44,19 @@ def get_messages(conversation_id:str) -> list:
     return response.data
 
 
+# REPOSITORY: Overí, či konverzácia existuje v databáze.
+def get_conversation(conversation_id: str):
+    supabase = get_supabase_client()
+
+    response = (
+        supabase.table("conversations")
+        .select("*")
+        .eq("id", conversation_id)
+        .execute()
+    )
+
+    if response.data:
+        return response.data[0]
+
+    return None
+

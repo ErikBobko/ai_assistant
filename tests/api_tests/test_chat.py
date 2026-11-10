@@ -41,3 +41,18 @@ def test_chat_invalid_uuid():
 
     assert response.status_code == 422
 
+
+# API TEST: Overí HTTP 404, ak konverzácia neexistuje.
+def test_chat_conversation_not_found(monkeypatch):
+    def fake_get_conversation(conversation_id):
+        return None
+
+    monkeypatch.setattr(
+        "app.services.chat_service.get_conversation",
+        fake_get_conversation
+    )
+
+    response = client.post("/chat/",json={"message":"Ahoj","conversation_id": "d5990fd3-edef-451d-ab79-bb3635c20b47"})
+    assert response.status_code == 404
+
+
