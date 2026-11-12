@@ -30,11 +30,20 @@ def test_generate_reply(monkeypatch):
     monkeypatch.setattr("app.services.chat_service.ask_ai",
                         fake_ask_ai)
 
-    result = generate_reply(message = "Ahoj", conversation_id = "abc-123")
+    # Simuluje existujúcu konverzáciu bez volania Supabase.
+    def fake_get_conversation(conversation_id):
+        return {"id": conversation_id, "title": "Test conversation"}
+
+    monkeypatch.setattr(
+        "app.services.chat_service.get_conversation",
+        fake_get_conversation
+    )
+
+    result = generate_reply(message = "Ahoj", conversation_id = "d5990fd3-edef-451d-ab79-bb3635c20b47")
 
     assert result == "Ahoj, ako ti môžem pomôcť?"
     assert len(saved_messages) == 2
-    assert saved_messages[0]["conversation_id"] == "abc-123"
+    assert saved_messages[0]["conversation_id"] == "d5990fd3-edef-451d-ab79-bb3635c20b47"
     assert saved_messages[0]["role"] == "user"
     assert saved_messages[1]["role"] == "assistant"
     assert saved_messages[1]["content"] == "Ahoj, ako ti môžem pomôcť?"
