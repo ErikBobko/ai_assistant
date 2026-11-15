@@ -3,7 +3,7 @@ import streamlit as st
 import requests
 
 
-st.title("My AI Assistant")
+st.title("ORION")
 st.write("Hello World")
 
 # FRONTEND: Inicializuje históriu správ počas relácie.
