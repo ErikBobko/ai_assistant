@@ -1,4 +1,3 @@
-from urllib import response
 
 from app.clients.supabase_client import get_supabase_client
 
