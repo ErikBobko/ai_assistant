@@ -1,7 +1,8 @@
 
+import json
 from openai import OpenAI
 from dotenv import load_dotenv
-from app.core.prompts import SYSTEM_PROMPT
+from app.core.prompts import SYSTEM_PROMPT,MEMORY_PROMPT
 
 
 load_dotenv()
@@ -9,11 +10,42 @@ load_dotenv()
 client = OpenAI()
 
 # CLIENT: Odošle správu do OpenAI API a vráti text odpovede.
-def ask_ai(history: list) -> str:
+def ask_ai(history: list, memory_context: str = "") -> str:
+    instructions = SYSTEM_PROMPT
+    if memory_context:
+        instructions += f"\n\nKnown information about the user:\n{memory_context}"
     response = client.responses.create(
         model="gpt-4.1-mini",
-        instructions=SYSTEM_PROMPT,
+        instructions=instructions,
         input=history,
     )
 
     return response.output_text
+
+# Analyzuje správu používateľa a navrhne informácie na zapamätanie.
+def extract_memories(message:str)  -> list[dict]:
+    response = client.responses.create(
+        model="gpt-4.1-mini",
+        instructions=MEMORY_PROMPT,
+        input = message,
+    )
+    try:
+        result = json.loads(response.output_text)
+
+        if not isinstance(result, list):
+            return []
+
+    except json.JSONDecodeError:
+        return []
+
+    valid_memories = []
+    for memory in result:
+        if isinstance(memory, dict):
+            key = memory.get("key")
+            value = memory.get("value")
+            if isinstance(key, str) and isinstance(value, str):
+                valid_memories.append({"key": key, "value": value})
+
+    return valid_memories
+
+
