@@ -11,20 +11,6 @@ if "messages" not in st.session_state:
     st.session_state.messages = []
 
 
-# FRONTEND: Vytvorí novú konverzáciu, ak ešte neexistuje.
-if "conversation_id" not in st.session_state:
-    response = requests.post(
-        "http://127.0.0.1:8000/conversations/",
-        json={"title": "AI Assistant"},
-        timeout=10
-    )
-
-    response.raise_for_status()
-    conversation = response.json()
-
-    st.session_state.conversation_id = conversation["id"]
-
-
 # FRONTEND: Zobrazí všetky uložené správy.
 for item in st.session_state.messages:
     with st.chat_message(item["role"]):
@@ -49,10 +35,7 @@ if message:
     # FRONTEND: Odošle správu do FastAPI backendu.
     response = requests.post(
         "http://127.0.0.1:8000/chat/",
-        json={
-            "message": message,
-            "conversation_id": st.session_state.conversation_id
-        },
+        json={"message": message},
         timeout=30
     )
 

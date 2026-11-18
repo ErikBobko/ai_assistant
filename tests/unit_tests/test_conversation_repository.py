@@ -70,20 +70,20 @@ def test_save_message(monkeypatch):
     # a správne filtrovanie a zoradenie bez volania skutočnej databázy.
 def test_get_messages(monkeypatch):
     fake_messages = [
-    {
-        "conversation_id": "abc-123",
-        "role": "user",
-        "content": "Ahoj"
-    },
-    {
-        "conversation_id": "abc-123",
-        "role": "assistant",
-        "content": "Ahoj, ako ti môžem pomôcť?"
-    }
-]
+        {
+            "conversation_id": "abc-123",
+            "role": "assistant",
+            "content": "Ahoj, ako ti môžem pomôcť?"
+        },
+        {
+            "conversation_id": "abc-123",
+            "role": "user",
+            "content": "Ahoj"
+        }
+    ]
     fake_client = MagicMock()
 
-    fake_client.table.return_value.select.return_value.eq.return_value.order.return_value.execute.return_value.data = fake_messages
+    fake_client.table.return_value.select.return_value.eq.return_value.order.return_value.limit.return_value.execute.return_value.data = fake_messages
 
     def fake_get_supabase_client():
         return fake_client
@@ -95,11 +95,18 @@ def test_get_messages(monkeypatch):
 
     result = get_messages(conversation_id="abc-123")
 
-    assert result == fake_messages
+    assert result == fake_messages[::-1]
     fake_client.table.assert_called_once_with("messages")
     fake_client.table.return_value.select.assert_called_once_with("*")
-    fake_client.table.return_value.select.return_value.eq.assert_called_once_with("conversation_id", "abc-123")
-    fake_client.table.return_value.select.return_value.eq.return_value.order.assert_called_once_with("created_at")
+    fake_client.table.return_value.select.return_value.eq.assert_called_once_with(
+        "conversation_id", "abc-123"
+    )
+    fake_client.table.return_value.select.return_value.eq.return_value.order.assert_called_once_with(
+        "created_at", desc=True
+    )
+    fake_client.table.return_value.select.return_value.eq.return_value.order.return_value.limit.assert_called_once_with(
+        20
+    )
 
 
 

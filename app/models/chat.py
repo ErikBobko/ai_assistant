@@ -1,10 +1,11 @@
-from pydantic import BaseModel,Field
-from uuid import UUID
+from pydantic import BaseModel,Field,ConfigDict
 
-#Keď používateľ pošle AI správu
+
+# MODEL: Validuje správu používateľa odoslanú ORIONOVI.
 class ChatRequest(BaseModel):
-    message: str
-    conversation_id: UUID
+    model_config = ConfigDict(str_strip_whitespace=True)
+    message: str = Field(min_length=1,max_length=2000)
+
 
 #Keď vytvárame novú konverzáciu
 class ConversationRequest(BaseModel):

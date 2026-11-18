@@ -29,7 +29,7 @@ def save_message(conversation_id:str,role:str,content:str) -> dict:
 
 
 
-# REPOSITORY: Načíta všetky správy konkrétneho rozhovoru z databázy v chronologickom poradí.
+# REPOSITORY: Načíta posledných 20 správ konkrétneho rozhovoru z databázy v chronologickom poradí.
 def get_messages(conversation_id:str) -> list:
     supabase = get_supabase_client()
 
@@ -37,11 +37,12 @@ def get_messages(conversation_id:str) -> list:
         supabase.table("messages")
         .select("*")
         .eq("conversation_id", conversation_id)
-        .order("created_at")
+        .order("created_at", desc=True)
+        .limit(20)
         .execute()
 
     )
-    return response.data
+    return response.data[::-1]
 
 
 # REPOSITORY: Overí, či konverzácia existuje v databáze.
@@ -60,3 +61,20 @@ def get_conversation(conversation_id: str):
 
     return None
 
+
+# REPOSITORY: Vyhľadá trvalú konverzáciu ORIONA podľa interného názvu.
+
+def get_main_conversation() -> dict | None:
+    supabase = get_supabase_client()
+
+    response = (
+        supabase.table("conversations")
+        .select("*")
+        .eq("title", "orion_main")
+        .execute()
+    )
+
+    if response.data:
+        return response.data[0]
+
+    return None
