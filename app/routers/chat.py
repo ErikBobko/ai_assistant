@@ -6,6 +6,9 @@ router = APIRouter(
     prefix="/chat",
 )
 
+# ROUTER: Prijme správu používateľa, zavolá službu na vygenerovanie odpovede
+# a vráti odpoveď AI spolu s ID konverzácie.
+
 @router.post("/")
 def chat(request: ChatRequest):
     reply = generate_reply(request.message,str(request.conversation_id))

@@ -9,7 +9,7 @@ load_dotenv()
 
 client = OpenAI()
 
-# CLIENT: Odošle správu do OpenAI API a vráti text odpovede.
+# CLIENT: Odošle históriu konverzácie a pamäťový kontext, vráti text odpovede.
 def ask_ai(history: list, memory_context: str = "") -> str:
     instructions = SYSTEM_PROMPT
     if memory_context:
@@ -22,7 +22,7 @@ def ask_ai(history: list, memory_context: str = "") -> str:
 
     return response.output_text
 
-# Analyzuje správu používateľa a navrhne informácie na zapamätanie.
+# Odošle správu používateľa a spracuje návrhy informácií na zapamätanie.
 def extract_memories(message:str)  -> list[dict]:
     response = client.responses.create(
         model="gpt-4.1-mini",
