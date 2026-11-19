@@ -1,4 +1,5 @@
-from fastapi import HTTPException
+from app.clients.embedding_client import create_embedding
+from app.repositories.embeddings import save_embedding
 from app.clients.ai_client import ask_ai
 from app.repositories.conversations import (
     save_message,
@@ -24,7 +25,11 @@ def generate_reply(message: str) -> str:
     result = get_or_create_main_conversation()
     conversation_id = result["id"]
 
-    save_message(conversation_id, role="user", content=message)
+    saved_message = save_message(conversation_id, role="user", content=message)
+
+    embedding = create_embedding(message)
+
+    save_embedding(saved_message["id"], embedding)
 
     history = get_messages(conversation_id)
     memories = get_memories()
