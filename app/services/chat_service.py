@@ -9,6 +9,7 @@ from app.repositories.conversations import (
     create_conversation,
 )
 from app.repositories.memories import get_memories
+from app.repositories.embeddings import search_similar_messages
 
 
 # SERVICE: Nájde trvalú konverzáciu ORIONA alebo ju vytvorí, ak neexistuje.
@@ -25,14 +26,31 @@ def generate_reply(message: str) -> str:
     result = get_or_create_main_conversation()
     conversation_id = result["id"]
 
-    saved_message = save_message(conversation_id, role="user", content=message)
-
+    # Funkcia odošle text aktuálnej správy do OpenAI Embeddings API a vráti zoznam 1 536 desatinných čísel (list[float]).
     embedding = create_embedding(message)
 
+    #Táto funkcia cez Supabase RPC zavolá našu SQL funkciu match_messages(), ktorá porovná vektory a vráti maximálne päť najpodobnejších správ.
+    similar_messages = search_similar_messages(embedding, match_count=5)
+
+    #Ukladáme správu používateľa do databázy.
+    saved_message = save_message(conversation_id, role="user", content=message)
+
+    #ukladame do db už vytvoreny emedings uloženej spravy.
     save_embedding(saved_message["id"], embedding)
 
     history = get_messages(conversation_id)
     memories = get_memories()
+
+    #Pripravuje množinu ID správ, podľa ktorej ich následne filtrujeme.
+    history_ids = {item["id"] for item in history}
+    filtered_messages = [item for item in similar_messages if item["message_id"] not in history_ids]
+
+
+    rag_context = ""
+
+    # Prechádzame staršie správy nájdené pomocou RAG a ich texty pridávame do jedného reťazca.
+    for item in filtered_messages:
+        rag_context += f"{item['content']}\n"
 
     memory_context = ""
 
@@ -41,7 +59,10 @@ def generate_reply(message: str) -> str:
 
     ai_history = [{"role": item["role"], "content": item["content"]}for item in history]
 
-    reply = ask_ai(ai_history,memory_context)
+    # Do funkcie ask_ai() posielame dva rôzne typy informácií, ktoré ORION potrebuje na vytvorenie zmysluplnej odpovede.
+    reply = ask_ai(ai_history,memory_context,rag_context)
+
+    #Uloží odpoveď asistenta do tabuľky messages.
     save_message(conversation_id, role="assistant", content=reply)
 
     return reply

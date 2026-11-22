@@ -1,9 +1,10 @@
+from _pytest import monkeypatch
+
 from app.services.chat_service import generate_reply
+import pytest
 
-
-
-# UNIT TEST: Overí spracovanie správy bez volania databázy a OpenAI.
-def test_generate_reply(monkeypatch):
+@pytest.fixture
+def mock_chat_dependencies(monkeypatch):
     saved_messages = []
     saved_embeddings = []
 
@@ -24,22 +25,13 @@ def test_generate_reply(monkeypatch):
         saved_messages.append(saved_message)
         return saved_message
 
-    # Simuluje vytvorenie embeddingu bez volania OpenAI.
-    def fake_create_embedding(text):
-        return [0.1, 0.2, 0.3]
-
-
-    # Simuluje uloženie embeddingu bez volania Supabase.
-    def fake_save_embedding(message_id, embedding):
-        saved_embeddings.append({
-            "message_id": message_id,
-            "embedding": embedding
-        })
-
-
     def fake_get_messages(conversation_id):
         return [
-            {"role": "user", "content": "Ahoj ORION"}
+            {
+                "id": "message-1",
+                "role": "user",
+                "content": "Ahoj ORION"
+            }
         ]
 
     def fake_get_memories():
@@ -47,8 +39,19 @@ def test_generate_reply(monkeypatch):
             {"key": "programming_language", "value": "Python"}
         ]
 
-    def fake_ask_ai(history, memory_context):
-        return "Ahoj! Ako ti môžem pomôcť?"
+    # Simuluje vytvorenie embeddingu bez volania OpenAI.
+    def fake_create_embedding(text):
+        return [0.1, 0.2, 0.3]
+
+    # Simuluje uloženie embeddingu bez volania Supabase.
+    def fake_save_embedding(message_id, embedding):
+        saved_embeddings.append({
+            "message_id": message_id,
+            "embedding": embedding
+            })
+
+    def fake_search_similar_messages(embedding, match_count=5):
+        return []
 
     monkeypatch.setattr(
         "app.services.chat_service.get_or_create_main_conversation",
@@ -71,12 +74,6 @@ def test_generate_reply(monkeypatch):
     )
 
     monkeypatch.setattr(
-        "app.services.chat_service.ask_ai",
-        fake_ask_ai
-    )
-
-
-    monkeypatch.setattr(
         "app.services.chat_service.create_embedding",
         fake_create_embedding
     )
@@ -84,6 +81,31 @@ def test_generate_reply(monkeypatch):
     monkeypatch.setattr(
         "app.services.chat_service.save_embedding",
         fake_save_embedding
+    )
+
+    monkeypatch.setattr(
+        "app.services.chat_service.search_similar_messages",
+        fake_search_similar_messages
+    )
+
+    return {
+        "saved_messages": saved_messages,
+        "saved_embeddings": saved_embeddings
+    }
+
+
+# UNIT TEST: Overí spracovanie správy bez volania databázy a OpenAI.
+def test_generate_reply(mock_chat_dependencies, monkeypatch):
+
+    saved_messages = mock_chat_dependencies["saved_messages"]
+    saved_embeddings = mock_chat_dependencies["saved_embeddings"]
+
+    def fake_ask_ai(history, memory_context,rag_context):
+        return "Ahoj! Ako ti môžem pomôcť?"
+
+    monkeypatch.setattr(
+        "app.services.chat_service.ask_ai",
+        fake_ask_ai
     )
 
     result = generate_reply("Ahoj ORION")
@@ -111,3 +133,43 @@ def test_generate_reply(monkeypatch):
             "embedding": [0.1, 0.2, 0.3]
         }
     ]
+
+
+# UNIT TEST: Overí, že sa relevantná staršia správa odovzdá AI ako RAG kontext.
+def test_generate_reply_uses_rag_context(
+    mock_chat_dependencies,
+    monkeypatch
+):
+    captured_rag_context = []
+
+    fake_rag_results = [
+        {
+            "message_id": "old-message-123",
+            "content": "Pracovali sme na FastAPI testoch.",
+            "similarity": 0.91
+        }
+    ]
+
+
+    def fake_ask_ai(history, memory_context, rag_context):
+        captured_rag_context.append(rag_context)
+        return "Áno, pracovali sme na FastAPI testoch."
+
+    def fake_search_similar_messages(embedding, match_count=5):
+        return fake_rag_results
+
+    monkeypatch.setattr(
+        "app.services.chat_service.ask_ai",
+        fake_ask_ai
+    )
+
+    monkeypatch.setattr(
+        "app.services.chat_service.search_similar_messages",
+        fake_search_similar_messages
+    )
+
+    result = generate_reply("Na čom sme pracovali?")
+
+    assert result == "Áno, pracovali sme na FastAPI testoch."
+
+    assert "Pracovali sme na FastAPI testoch." in captured_rag_context[0]

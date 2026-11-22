@@ -2,7 +2,7 @@
 import json
 from openai import OpenAI
 from dotenv import load_dotenv
-from app.core.prompts import SYSTEM_PROMPT,MEMORY_PROMPT
+from app.core.prompts import SYSTEM_PROMPT,MEMORY_PROMPT,RAG_CONTEXT_PROMPT
 
 
 load_dotenv()
@@ -10,14 +10,26 @@ load_dotenv()
 client = OpenAI()
 
 # CLIENT: Odošle históriu konverzácie a pamäťový kontext, vráti text odpovede.
-def ask_ai(history: list, memory_context: str = "") -> str:
+def ask_ai( history: list,  memory_context: str = "", rag_context :str = "") -> str:
     instructions = SYSTEM_PROMPT
     if memory_context:
         instructions += f"\n\nKnown information about the user:\n{memory_context}"
+
+    ai_input = history.copy()
+    if rag_context:
+        if rag_context:
+            ai_input.insert(
+                0,
+                {
+                    "role": "user",
+                    "content": f"{RAG_CONTEXT_PROMPT}\n\n{rag_context}"
+                }
+            )
     response = client.responses.create(
         model="gpt-4.1-mini",
         instructions=instructions,
-        input=history,
+        input=ai_input
+
     )
 
     return response.output_text
