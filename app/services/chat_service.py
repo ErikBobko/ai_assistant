@@ -35,9 +35,6 @@ def generate_reply(message: str) -> str:
     #Ukladáme správu používateľa do databázy.
     saved_message = save_message(conversation_id, role="user", content=message)
 
-    #ukladame do db už vytvoreny emedings uloženej spravy.
-    save_embedding(saved_message["id"], embedding)
-
     history = get_messages(conversation_id)
     memories = get_memories()
 
@@ -62,7 +59,18 @@ def generate_reply(message: str) -> str:
     # Do funkcie ask_ai() posielame dva rôzne typy informácií, ktoré ORION potrebuje na vytvorenie zmysluplnej odpovede.
     reply = ask_ai(ai_history,memory_context,rag_context)
 
-    #Uloží odpoveď asistenta do tabuľky messages.
+    # Uloží odpoveď asistenta do tabuľky messages.
     save_message(conversation_id, role="assistant", content=reply)
 
+
+    conversation_chunk = build_conversation_chunk(message, reply)
+    chunk_embedding = create_embedding(conversation_chunk)
+    save_embedding(saved_message["id"], chunk_embedding,conversation_chunk)
+
+
+
     return reply
+
+
+def build_conversation_chunk(user_message: str, ai_reply: str) -> str:
+    return f"Používateľ: {user_message}\nORION: {ai_reply}"
