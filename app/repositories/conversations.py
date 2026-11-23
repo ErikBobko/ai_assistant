@@ -45,23 +45,6 @@ def get_messages(conversation_id:str) -> list:
     return response.data[::-1]
 
 
-# REPOSITORY: Overí, či konverzácia existuje v databáze.
-def get_conversation(conversation_id: str):
-    supabase = get_supabase_client()
-
-    response = (
-        supabase.table("conversations")
-        .select("*")
-        .eq("id", conversation_id)
-        .execute()
-    )
-
-    if response.data:
-        return response.data[0]
-
-    return None
-
-
 # REPOSITORY: Vyhľadá trvalú konverzáciu ORIONA podľa interného názvu.
 
 def get_main_conversation() -> dict | None:

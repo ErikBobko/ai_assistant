@@ -4,7 +4,6 @@ from app.clients.ai_client import ask_ai,extract_memories
 from app.repositories.conversations import (
     save_message,
     get_messages,
-    get_conversation,
     get_main_conversation,
     create_conversation,
 )
@@ -77,5 +76,7 @@ def generate_reply(message: str) -> str:
     return reply
 
 
+# SERVICE: Spojí správu používateľa a odpoveď ORIONA do jedného textu
+# na vytvorenie spoločného embeddingu pre RAG pamäť.
 def build_conversation_chunk(user_message: str, ai_reply: str) -> str:
     return f"Používateľ: {user_message}\nORION: {ai_reply}"

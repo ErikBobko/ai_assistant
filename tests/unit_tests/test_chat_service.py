@@ -1,8 +1,10 @@
-from _pytest import monkeypatch
 
 from app.services.chat_service import generate_reply
 import pytest
 
+
+# FIXTURE: Pripraví spoločné falošné závislosti pre testovanie
+# chat_service bez skutočných volaní databázy a OpenAI.
 @pytest.fixture
 def mock_chat_dependencies(monkeypatch):
     saved_messages = []
@@ -43,12 +45,13 @@ def mock_chat_dependencies(monkeypatch):
     def fake_create_embedding(text):
         return [0.1, 0.2, 0.3]
 
-    # Simuluje uloženie embeddingu bez volania Supabase.
-    def fake_save_embedding(message_id, embedding):
+    # Simuluje uloženie spoločného embeddingu a textu rozhovoru bez volania Supabase.
+    def fake_save_embedding(message_id, embedding, content):
         saved_embeddings.append({
             "message_id": message_id,
-            "embedding": embedding
-            })
+            "embedding": embedding,
+            "content": content
+        })
 
     def fake_search_similar_messages(embedding, match_count=5):
         return []
@@ -94,7 +97,8 @@ def mock_chat_dependencies(monkeypatch):
     }
 
 
-# UNIT TEST: Overí spracovanie správy bez volania databázy a OpenAI.
+# UNIT TEST: Overí generovanie odpovede, ukladanie správ a embeddingu
+# pomocou falošných závislostí bez volania Supabase a OpenAI.
 def test_generate_reply(mock_chat_dependencies, monkeypatch):
 
     saved_messages = mock_chat_dependencies["saved_messages"]
@@ -130,12 +134,14 @@ def test_generate_reply(mock_chat_dependencies, monkeypatch):
     assert saved_embeddings == [
         {
             "message_id": "message-1",
-            "embedding": [0.1, 0.2, 0.3]
+            "embedding": [0.1, 0.2, 0.3],
+            "content": "Používateľ: Ahoj ORION\nORION: Ahoj! Ako ti môžem pomôcť?"
         }
     ]
 
 
-# UNIT TEST: Overí, že sa relevantná staršia správa odovzdá AI ako RAG kontext.
+# UNIT TEST: Overí, že sa relevantná staršia správa
+# odovzdá AI ako RAG kontext.
 def test_generate_reply_uses_rag_context(
     mock_chat_dependencies,
     monkeypatch

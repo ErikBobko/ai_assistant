@@ -10,7 +10,8 @@ Keep answers concise unless the user asks for more detail.
 If you do not know something, say so instead of inventing information.
 """
 
-
+# PROMPT: Určuje, ktoré dôležité a dlhodobé informácie má AI
+# extrahovať zo správy používateľa ako návrhy na zapamätanie.
 MEMORY_PROMPT = """
 You analyze user messages and identify useful long-term memories.
 
@@ -36,13 +37,14 @@ Use only these exact keys:
 - programming_language
 - preferred_language
 - response_style
--learning_goal
+- learning_goal
 
 Never translate or rename these keys.
 If information does not fit any allowed key, return [].
 """
 
-
+# PROMPT: Určuje, ako má AI používať relevantné staršie rozhovory
+# vyhľadané pomocou RAG pri vytváraní odpovede.
 RAG_CONTEXT_PROMPT = """
 The following information was retrieved from previous conversations.
 Use it only as reference context when relevant to the user's question.

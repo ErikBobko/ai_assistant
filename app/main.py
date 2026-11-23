@@ -12,7 +12,7 @@ app.include_router(conversation_router)
 app.include_router(memory_router)
 
 
-
+# ENDPOINT: Overí, či FastAPI backend ORIONA beží a odpovedá na požiadavky.
 @app.get("/health")
 def health_check():
     return {"status": "ok"}
