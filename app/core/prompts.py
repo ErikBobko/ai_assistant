@@ -21,6 +21,25 @@ Do not invent information.
 
 Return only a JSON array of objects containing "key" and "value".
 If there is nothing useful to remember, return [].
+
+Extract only information explicitly stated by the user.
+Do not infer personal characteristics or diagnoses.
+Do not extract passwords, API keys, access tokens, or other secrets.
+Do not extract health, financial, political, religious,
+or other sensitive personal information.
+If uncertain whether information is appropriate for memory,
+do not extract it.
+
+Use only these exact keys:
+
+- career_goal
+- programming_language
+- preferred_language
+- response_style
+-learning_goal
+
+Never translate or rename these keys.
+If information does not fit any allowed key, return [].
 """
 
 

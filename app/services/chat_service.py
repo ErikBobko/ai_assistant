@@ -1,6 +1,6 @@
 from app.clients.embedding_client import create_embedding
 from app.repositories.embeddings import save_embedding
-from app.clients.ai_client import ask_ai
+from app.clients.ai_client import ask_ai,extract_memories
 from app.repositories.conversations import (
     save_message,
     get_messages,
@@ -10,6 +10,7 @@ from app.repositories.conversations import (
 )
 from app.repositories.memories import get_memories
 from app.repositories.embeddings import search_similar_messages
+from app.services.memory_service import process_extracted_memories
 
 
 # SERVICE: Nájde trvalú konverzáciu ORIONA alebo ju vytvorí, ak neexistuje.
@@ -67,7 +68,11 @@ def generate_reply(message: str) -> str:
     chunk_embedding = create_embedding(conversation_chunk)
     save_embedding(saved_message["id"], chunk_embedding,conversation_chunk)
 
+    # AI navrhne dôležité informácie na zapamätanie.
+    memory_proposals = extract_memories(message)
 
+    # Platné návrhy uložíme alebo aktualizujeme v Supabase.
+    process_extracted_memories(memory_proposals)
 
     return reply
 
