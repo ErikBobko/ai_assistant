@@ -56,6 +56,31 @@ def mock_chat_dependencies(monkeypatch):
     def fake_search_similar_messages(embedding, match_count=5):
         return []
 
+
+
+    # Simuluje extrakciu dlhodobej pamäte bez volania OpenAI.
+    def fake_extract_memories(message):
+        return []
+
+
+
+    # Simuluje spracovanie pamäte bez zápisu do Supabase.
+    def fake_process_extracted_memories(memories):
+        return None
+
+
+
+    monkeypatch.setattr(
+        "app.services.chat_service.extract_memories",
+        fake_extract_memories
+    )
+
+    monkeypatch.setattr(
+        "app.services.chat_service.process_extracted_memories",
+        fake_process_extracted_memories
+    )
+
+
     monkeypatch.setattr(
         "app.services.chat_service.get_or_create_main_conversation",
         fake_get_or_create_main_conversation
