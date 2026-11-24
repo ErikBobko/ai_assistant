@@ -91,3 +91,32 @@ def generate_reply(message: str) -> str:
 # na vytvorenie spoločného embeddingu pre RAG pamäť.
 def build_conversation_chunk(user_message: str, ai_reply: str) -> str:
     return f"Používateľ: {user_message}\nORION: {ai_reply}"
+
+
+
+
+# UNIT TEST: Overí, že zlyhanie ukladania embeddingu
+# nezabráni ORIONOVI vrátiť vygenerovanú odpoveď.
+def test_generate_reply_when_embedding_fails(
+    mock_chat_dependencies,
+    monkeypatch
+):
+    def fake_save_embedding(message_id, embedding, content):
+        raise RuntimeError("Simulovaný výpadok Supabase")
+
+    monkeypatch.setattr(
+        "app.services.chat_service.save_embedding",
+        fake_save_embedding
+    )
+
+    def fake_ask_ai(history, memory_context, rag_context):
+        return "Ahoj, som ORION!"
+
+    monkeypatch.setattr(
+        "app.services.chat_service.ask_ai",
+        fake_ask_ai
+    )
+
+    result = generate_reply("Ahoj ORION")
+
+    assert result == "Ahoj, som ORION!"
