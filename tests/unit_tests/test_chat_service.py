@@ -211,7 +211,7 @@ def test_generate_reply_uses_rag_context(
 
     # UNIT TEST: Overí, že zlyhanie ukladania embeddingu
     # nezabráni ORIONOVI vrátiť vygenerovanú odpoveď.
-    def test_generate_reply_when_embedding_fails(
+def test_generate_reply_when_embedding_fails(
             mock_chat_dependencies,
             monkeypatch
     ):
