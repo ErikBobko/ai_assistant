@@ -32,8 +32,8 @@ def generate_reply(message: str) -> str:
     # Funkcia odošle text aktuálnej správy do OpenAI Embeddings API a vráti zoznam 1 536 desatinných čísel (list[float]).
     embedding = create_embedding(message)
 
-    #Táto funkcia cez Supabase RPC zavolá našu SQL funkciu match_messages(), ktorá porovná vektory a vráti maximálne päť najpodobnejších správ.
-    similar_messages = search_similar_messages(embedding, match_count=5)
+    #Táto funkcia cez Supabase RPC zavolá našu SQL funkciu match_messages(), ktorá porovná vektory a vráti maximálne 15 najpodobnejších správ.
+    similar_messages = search_similar_messages(embedding, match_count=15)
 
     #Ukladáme správu používateľa do databázy.
     saved_message = save_message(conversation_id, role="user", content=message)
@@ -43,7 +43,11 @@ def generate_reply(message: str) -> str:
 
     #Pripravuje množinu ID správ, podľa ktorej ich následne filtrujeme.
     history_ids = {item["id"] for item in history}
-    filtered_messages = [item for item in similar_messages if item["message_id"] not in history_ids]
+
+    filtered_messages = [
+        item for item in similar_messages
+        if item["message_id"] not in history_ids
+    ][:5]
 
 
     rag_context = ""
@@ -57,9 +61,10 @@ def generate_reply(message: str) -> str:
     for memory in memories:
         memory_context += f"{memory['key']}: {memory['value']}\n"
 
-    ai_history = [{"role": item["role"], "content": item["content"]}for item in history]
+    ai_history = [{"role": item["role"], "content": item["content"]} for item in history]
 
-    # Do funkcie ask_ai() posielame dva rôzne typy informácií, ktoré ORION potrebuje na vytvorenie zmysluplnej odpovede.
+    # SERVICE: Odovzdá AI históriu rozhovoru, dlhodobú pamäť
+    # a RAG kontext na vygenerovanie odpovede.
     reply = ask_ai(ai_history,memory_context,rag_context)
 
     # Uloží odpoveď asistenta do tabuľky messages.
@@ -93,30 +98,3 @@ def build_conversation_chunk(user_message: str, ai_reply: str) -> str:
     return f"Používateľ: {user_message}\nORION: {ai_reply}"
 
 
-
-
-# UNIT TEST: Overí, že zlyhanie ukladania embeddingu
-# nezabráni ORIONOVI vrátiť vygenerovanú odpoveď.
-def test_generate_reply_when_embedding_fails(
-    mock_chat_dependencies,
-    monkeypatch
-):
-    def fake_save_embedding(message_id, embedding, content):
-        raise RuntimeError("Simulovaný výpadok Supabase")
-
-    monkeypatch.setattr(
-        "app.services.chat_service.save_embedding",
-        fake_save_embedding
-    )
-
-    def fake_ask_ai(history, memory_context, rag_context):
-        return "Ahoj, som ORION!"
-
-    monkeypatch.setattr(
-        "app.services.chat_service.ask_ai",
-        fake_ask_ai
-    )
-
-    result = generate_reply("Ahoj ORION")
-
-    assert result == "Ahoj, som ORION!"
