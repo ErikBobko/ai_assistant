@@ -204,3 +204,33 @@ def test_generate_reply_uses_rag_context(
     assert result == "Áno, pracovali sme na FastAPI testoch."
 
     assert "Pracovali sme na FastAPI testoch." in captured_rag_context[0]
+
+
+
+
+
+    # UNIT TEST: Overí, že zlyhanie ukladania embeddingu
+    # nezabráni ORIONOVI vrátiť vygenerovanú odpoveď.
+    def test_generate_reply_when_embedding_fails(
+            mock_chat_dependencies,
+            monkeypatch
+    ):
+        def fake_save_embedding(message_id, embedding, content):
+            raise RuntimeError("Simulovaný výpadok Supabase")
+
+        monkeypatch.setattr(
+            "app.services.chat_service.save_embedding",
+            fake_save_embedding
+        )
+
+        def fake_ask_ai(history, memory_context, rag_context):
+            return "Ahoj, som ORION!"
+
+        monkeypatch.setattr(
+            "app.services.chat_service.ask_ai",
+            fake_ask_ai
+        )
+
+        result = generate_reply("Ahoj ORION")
+
+        assert result == "Ahoj, som ORION!"
