@@ -7,11 +7,20 @@ from pathlib import Path
 from fastapi.responses import FileResponse
 from app.repositories.memories import get_memories
 from app.core.prompts import SYSTEM_PROMPT
+from app.models.voice import VoiceSearchRequest
+from app.services.voice_service import search_voice_context
 
 load_dotenv()
 
 router = APIRouter(prefix="/voice", tags=["Voice"])
 
+
+# ENDPOINT: Vyhľadá relevantné staršie rozhovory.
+@router.post("/search")
+def search_voice_memory(request: VoiceSearchRequest):
+    context = search_voice_context(request.query)
+
+    return {"context": context}
 
 
 # SERVICE: Pripraví uložené informácie používateľa pre hlasového ORIONA.
@@ -25,8 +34,6 @@ def get_voice_memory_context() -> str:
 
 
     return memory_context
-
-
 
 
 # ENDPOINT: Vytvorí dočasný token pre hlasové spojenie s OpenAI.
@@ -45,6 +52,28 @@ def create_voice_session():
             "type": "realtime",
             "model": "gpt-realtime-2.1",
             "instructions": SYSTEM_PROMPT,
+            # Nástroj umožní hlasovému ORIONOVI vyhľadávať v starších rozhovoroch.
+            "tools": [
+                {
+                    "type": "function",
+                    "name": "search_memory",
+                    "description": (
+                        "Vyhľadá relevantné informácie zo starších "
+                        "rozhovorov používateľa."
+                    ),
+                    "parameters": {
+                        "type": "object",
+                        "properties": {
+                            "query": {
+                                "type": "string",
+                                "description": "Otázka alebo téma na vyhľadanie."
+                            }
+                        },
+                        "required": ["query"]
+                    }
+                }
+            ],
+            "tool_choice": "auto",
             "audio": {
                 "output": {
                     "voice": "marin"
@@ -52,6 +81,8 @@ def create_voice_session():
             }
         }
     }
+
+
 
     try:
         response = requests.post(
