@@ -5,10 +5,28 @@ from fastapi import APIRouter, HTTPException
 from dotenv import load_dotenv
 from pathlib import Path
 from fastapi.responses import FileResponse
+from app.repositories.memories import get_memories
+from app.core.prompts import SYSTEM_PROMPT
 
 load_dotenv()
 
 router = APIRouter(prefix="/voice", tags=["Voice"])
+
+
+
+# SERVICE: Pripraví uložené informácie používateľa pre hlasového ORIONA.
+def get_voice_memory_context() -> str:
+    memories = get_memories()
+
+    memory_context = ""
+
+    for memory in memories:
+        memory_context += f"{memory['key']}: {memory['value']}\n"
+
+
+    return memory_context
+
+
 
 
 # ENDPOINT: Vytvorí dočasný token pre hlasové spojenie s OpenAI.
@@ -26,6 +44,7 @@ def create_voice_session():
         "session": {
             "type": "realtime",
             "model": "gpt-realtime-2.1",
+            "instructions": SYSTEM_PROMPT,
             "audio": {
                 "output": {
                     "voice": "marin"
@@ -45,7 +64,12 @@ def create_voice_session():
         )
 
         response.raise_for_status()
-        return response.json()
+
+        # ENDPOINT: Pridá uloženú pamäť k údajom hlasovej relácie.
+        session_data = response.json()
+        session_data["memory_context"] = get_voice_memory_context()
+
+        return session_data
 
     except (requests.RequestException, ValueError):
         raise HTTPException(
