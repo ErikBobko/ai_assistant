@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <!-- FRONTEND: Načíta štýly hlasového rozhrania. -->
+    <link rel="stylesheet" href="/voice-assets/voice.css">
+
+</head>
+
+<body>
+
+
+
+    <!-- FRONTEND: Svetelný kruh a ovládanie hlasového režimu. -->
+<div class="voice-container">
+    <div class="orion-orb" id="orion-orb"></div>
+
+    <button id="voice-button">Start Voice</button>
+
+    <p id="voice-status">Disconnected</p>
+</div>
+
+<!-- FRONTEND: Načíta logiku mikrofónu a WebRTC spojenia. -->
+<script src="/voice-assets/voice.js"></script>
+</body>
+</html>

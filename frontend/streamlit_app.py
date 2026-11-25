@@ -22,16 +22,13 @@ st.markdown(
     unsafe_allow_html=True
 )
 
-# FRONTEND: Načíta a zobrazí animovaný svetelný kruh.
-orb_path = Path(__file__).parent / "assets" / "orion_orb.html"
 
-components.html(
-    orb_path.read_text(encoding="utf-8"),
-    height=330,
-    scrolling=False
+# FRONTEND: Zobrazí hlasového asistenta s kruhom a tlačidlom.
+st.iframe(
+    "http://127.0.0.1:8000/voice/ui",
+    height=380,
+    alt="ORION Voice Assistant"
 )
-
-
 
 # FRONTEND: Inicializuje históriu správ počas relácie.
 if "messages" not in st.session_state:

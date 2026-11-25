@@ -1,0 +1,95 @@
+
+        /* FRONTEND: Základné rozloženie hlasového komponentu. */
+        body {
+            margin: 0;
+            background: transparent;
+            color: #a6caff;
+            font-family: Arial, sans-serif;
+            text-align: center;
+            overflow: hidden;
+        }
+
+        .voice-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 15px;
+    min-height: 470px;
+    padding-top: 50px;
+}
+
+        /* FRONTEND: Modrý svetelný kruh. */
+        .orion-orb {
+            position: relative;
+            width: 240px;
+            height: 240px;
+            border-radius: 50%;
+
+            background: conic-gradient(
+                #1769ff,
+                #00c8ff,
+                #477aff,
+                #854aff,
+                #00bfff,
+                #1769ff
+            );
+
+            box-shadow:
+                0 0 12px rgba(0, 170, 255, 0.55),
+                0 0 30px rgba(0, 110, 255, 0.20);
+
+            animation: pulse 4s ease-in-out infinite;
+        }
+
+        .orion-orb::after {
+            content: "";
+            position: absolute;
+            inset: 3px;
+            border-radius: 50%;
+            background: radial-gradient(
+                circle,
+                #060914 0%,
+                #030610 75%,
+                #01030a 100%
+            );
+        }
+
+        @keyframes pulse {
+            0%, 100% {
+                filter: brightness(0.85);
+                transform: scale(1);
+            }
+
+            50% {
+                filter: brightness(1.25);
+                transform: scale(1.025);
+            }
+        }
+
+        /* FRONTEND: Tlačidlo na ovládanie hlasového režimu. */
+        #voice-button {
+            background: #17355c;
+            color: #e5efff;
+            border: 1px solid #4389dc;
+            border-radius: 25px;
+            padding: 10px 28px;
+            cursor: pointer;
+        }
+
+        #voice-button:hover {
+            background: #244b7b;
+        }
+
+        #voice-status {
+            color: #8599b8;
+            font-size: 12px;
+        }
+
+        /* FRONTEND: Výraznejšia žiara počas aktívneho rozhovoru. */
+.orion-orb.active {
+    box-shadow:
+        0 0 20px rgba(0, 210, 255, 1),
+        0 0 55px rgba(0, 170, 255, 0.75),
+        0 0 100px rgba(0, 110, 255, 0.35);
+}
