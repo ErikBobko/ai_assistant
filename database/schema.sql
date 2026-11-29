@@ -77,7 +77,7 @@ AS $$
     WHERE e.content IS NOT NULL
       AND 1 - (
           e.embedding OPERATOR(extensions.<=>) query_embedding
-      ) >= 0.55
+      ) >= 0.50
     ORDER BY
         e.embedding OPERATOR(extensions.<=>) query_embedding
     LIMIT match_count;

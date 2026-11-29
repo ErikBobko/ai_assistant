@@ -16,6 +16,7 @@ async function handleMemorySearch(item, dataChannel) {
 
     try {
         const args = JSON.parse(item.arguments);
+        console.log("RAG query:", args.query);
 
         // Pošle otázku nášmu FastAPI backendu.
         const response = await fetch("/voice/search", {
@@ -33,6 +34,7 @@ async function handleMemorySearch(item, dataChannel) {
         }
 
         result = await response.json();
+        console.log("RAG context length:", result.context?.length ?? 0);
 
 
     } catch (error) {
@@ -147,7 +149,18 @@ dataChannel.onopen = () => {
     button.textContent = "End Voice";
     button.disabled = false;
 
-    orb.classList.add("active");
+    orb.classList.add("active")
+    // ORION pozdraví používateľa po pripojení hlasu.
+dataChannel.send(JSON.stringify({
+    type: "response.create",
+    response: {
+        output_modalities: ["audio"],
+        instructions:
+            "You are ORION. Greet Erik with exactly this sentence: " +
+            "'Hey, Erik! System is online. Let's turn ideas into reality.' " +
+            "Say only this greeting and then wait for the user."
+    }
+}));
 
     if (tokenData.memory_context) {
         dataChannel.send(JSON.stringify({

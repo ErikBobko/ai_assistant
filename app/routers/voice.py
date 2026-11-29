@@ -6,9 +6,9 @@ from dotenv import load_dotenv
 from pathlib import Path
 from fastapi.responses import FileResponse
 from app.repositories.memories import get_memories
-from app.core.prompts import SYSTEM_PROMPT
 from app.models.voice import VoiceSearchRequest
 from app.services.voice_service import search_voice_context
+from app.core.voice_config import build_voice_session_config
 
 load_dotenv()
 
@@ -47,42 +47,7 @@ def create_voice_session():
             detail="OpenAI API key is not configured"
         )
 
-    session_config = {
-        "session": {
-            "type": "realtime",
-            "model": "gpt-realtime-2.1",
-            "instructions": SYSTEM_PROMPT,
-            # Nástroj umožní hlasovému ORIONOVI vyhľadávať v starších rozhovoroch.
-            "tools": [
-                {
-                    "type": "function",
-                    "name": "search_memory",
-                    "description": (
-                        "Vyhľadá relevantné informácie zo starších "
-                        "rozhovorov používateľa."
-                    ),
-                    "parameters": {
-                        "type": "object",
-                        "properties": {
-                            "query": {
-                                "type": "string",
-                                "description": "Otázka alebo téma na vyhľadanie."
-                            }
-                        },
-                        "required": ["query"]
-                    }
-                }
-            ],
-            "tool_choice": "auto",
-            "audio": {
-                "output": {
-                    "voice": "marin"
-                }
-            }
-        }
-    }
-
-
+    session_config = build_voice_session_config()
 
     try:
         response = requests.post(
@@ -95,6 +60,8 @@ def create_voice_session():
         )
 
         response.raise_for_status()
+
+
 
         # ENDPOINT: Pridá uloženú pamäť k údajom hlasovej relácie.
         session_data = response.json()
