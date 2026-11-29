@@ -16,7 +16,7 @@ async function handleMemorySearch(item, dataChannel) {
 
     try {
         const args = JSON.parse(item.arguments);
-        console.log("RAG query:", args.query);
+
 
         // Pošle otázku nášmu FastAPI backendu.
         const response = await fetch("/voice/search", {
@@ -34,7 +34,7 @@ async function handleMemorySearch(item, dataChannel) {
         }
 
         result = await response.json();
-        console.log("RAG context length:", result.context?.length ?? 0);
+
 
 
     } catch (error) {
@@ -197,7 +197,6 @@ dataChannel.onmessage = async (event) => {
     item.type === "function_call" &&
     item.name === "search_memory"
 ) {
-    console.log("ORION called search_memory");
     await handleMemorySearch(item, dataChannel);
 }
     }
