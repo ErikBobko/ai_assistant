@@ -9,6 +9,17 @@ ORION is a private, local development project for a personal AI assistant. You c
 - **RAG (retrieval-augmented generation).** ORION finds older text exchanges by meaning and gives them to the AI as extra context for its reply.
 - **Realtime voice.** You can speak to ORION and hear its replies. Voice can use saved memory and search older text exchanges. ORION does not save voice conversations.
 
+## Screenshots
+
+### Chat and voice interface
+![ORION interface](docs/images/orion-chat.png)
+
+### Remembering an earlier conversation
+![ORION conversation](docs/images/orion-rag.png)
+
+### Semantic search with FastAPI
+![ORION search API](docs/images/orion-search.png)
+
 ## Technology stack
 
 | Area | Tools |
